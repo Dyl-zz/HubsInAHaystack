@@ -2,3 +2,4 @@ numpy
 scipy
 scikit-learn
 faiss-cpu
+matplotlib
