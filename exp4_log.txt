@@ -1,0 +1,82 @@
+Arm A: dead-ending hubs vs random nodes
+d=  8 seed=0 skew=-0.01 graph_skew=0.62 intact=226 | f:graph1=n/a f:data_1=1.10x f:rando1=1.08x f:graph5=n/a f:data_5=n/a f:rando5=1.35x t:graph1=1.02x t:data_1=1.03x t:rando1=1.01x t:graph5=1.08x t:data_5=1.07x t:rando5=1.04x  (39s)
+d=  8 seed=1 skew=-0.01 graph_skew=0.60 intact=225 | f:graph1=n/a f:data_1=1.08x f:rando1=1.08x f:graph5=n/a f:data_5=n/a f:rando5=1.32x t:graph1=1.02x t:data_1=1.01x t:rando1=1.02x t:graph5=1.09x t:data_5=1.07x t:rando5=1.06x  (39s)
+d=  8 seed=2 skew=-0.02 graph_skew=0.60 intact=230 | f:graph1=n/a f:data_1=1.07x f:rando1=1.09x f:graph5=n/a f:data_5=n/a f:rando5=1.31x t:graph1=1.02x t:data_1=1.02x t:rando1=1.01x t:graph5=1.09x t:data_5=1.08x t:rando5=1.05x  (40s)
+d= 16 seed=0 skew=1.33 graph_skew=0.05 intact=605 | f:graph1=n/a f:data_1=n/a f:rando1=1.01x f:graph5=n/a f:data_5=n/a f:rando5=n/a t:graph1=1.02x t:data_1=1.02x t:rando1=1.01x t:graph5=1.07x t:data_5=1.16x t:rando5=1.03x  (46s)
+d= 16 seed=1 skew=1.36 graph_skew=0.01 intact=606 | f:graph1=n/a f:data_1=n/a f:rando1=1.10x f:graph5=n/a f:data_5=n/a f:rando5=n/a t:graph1=1.03x t:data_1=1.03x t:rando1=1.00x t:graph5=1.10x t:data_5=1.14x t:rando5=1.03x  (52s)
+d= 16 seed=2 skew=1.35 graph_skew=0.02 intact=610 | f:graph1=n/a f:data_1=2.30x f:rando1=1.01x f:graph5=n/a f:data_5=n/a f:rando5=n/a t:graph1=1.02x t:data_1=1.04x t:rando1=1.01x t:graph5=1.13x t:data_5=1.18x t:rando5=1.03x  (46s)
+d= 32 seed=0 skew=3.81 graph_skew=0.79 intact=1653 | f:graph1=n/a f:data_1=n/a f:rando1=1.06x f:graph5=n/a f:data_5=n/a f:rando5=n/a t:graph1=1.02x t:data_1=1.01x t:rando1=1.02x t:graph5=1.06x t:data_5=1.07x t:rando5=1.03x  (60s)
+d= 32 seed=1 skew=4.34 graph_skew=0.79 intact=1613 | f:graph1=n/a f:data_1=n/a f:rando1=1.24x f:graph5=n/a f:data_5=n/a f:rando5=1.86x t:graph1=1.03x t:data_1=1.02x t:rando1=1.01x t:graph5=1.07x t:data_5=1.07x t:rando5=1.04x  (60s)
+d= 32 seed=2 skew=4.14 graph_skew=0.81 intact=1621 | f:graph1=n/a f:data_1=n/a f:rando1=1.06x f:graph5=n/a f:data_5=n/a f:rando5=n/a t:graph1=1.04x t:data_1=1.02x t:rando1=1.00x t:graph5=1.08x t:data_5=1.10x t:rando5=1.04x  (58s)
+d= 64 seed=0 skew=6.85 graph_skew=1.88 intact=3346 | f:graph1=n/a f:data_1=n/a f:rando1=1.02x f:graph5=n/a f:data_5=n/a f:rando5=1.30x t:graph1=0.98x t:data_1=0.97x t:rando1=1.00x t:graph5=1.01x t:data_5=1.03x t:rando5=1.00x  (84s)
+d= 64 seed=1 skew=6.74 graph_skew=2.04 intact=3249 | f:graph1=n/a f:data_1=n/a f:rando1=1.04x f:graph5=n/a f:data_5=n/a f:rando5=1.36x t:graph1=1.01x t:data_1=0.99x t:rando1=1.01x t:graph5=1.04x t:data_5=1.04x t:rando5=1.01x  (101s)
+d= 64 seed=2 skew=7.71 graph_skew=1.91 intact=3423 | f:graph1=n/a f:data_1=n/a f:rando1=1.12x f:graph5=n/a f:data_5=n/a f:rando5=1.48x t:graph1=0.98x t:data_1=0.98x t:rando1=1.00x t:graph5=1.03x t:data_5=1.01x t:rando5=1.01x  (90s)
+
+Arm B: corrections on cone data
+alpha=0.0 seed=0 | cosine: skew=0.28 cost=1538 centered: skew=0.28 cost=1545 csls_doc: skew=0.58 cost=1670  (55s)
+alpha=0.0 seed=1 | cosine: skew=0.31 cost=1490 centered: skew=0.30 cost=1488 csls_doc: skew=0.60 cost=1653  (53s)
+alpha=0.0 seed=2 | cosine: skew=0.29 cost=1547 centered: skew=0.29 cost=1540 csls_doc: skew=0.61 cost=1713  (53s)
+alpha=0.5 seed=0 | cosine: skew=0.51 cost=1528 centered: skew=0.28 cost=1527 csls_doc: skew=1.24 cost=1801  (54s)
+alpha=0.5 seed=1 | cosine: skew=0.39 cost=1506 centered: skew=0.30 cost=1499 csls_doc: skew=1.00 cost=1726  (50s)
+alpha=0.5 seed=2 | cosine: skew=0.43 cost=1501 centered: skew=0.29 cost=1544 csls_doc: skew=1.13 cost=1771  (52s)
+alpha=1.0 seed=0 | cosine: skew=0.62 cost=1519 centered: skew=0.28 cost=1518 csls_doc: skew=1.75 cost=1860  (52s)
+alpha=1.0 seed=1 | cosine: skew=0.46 cost=1486 centered: skew=0.30 cost=1509 csls_doc: skew=1.34 cost=1797  (106s)
+alpha=1.0 seed=2 | cosine: skew=0.52 cost=1506 centered: skew=0.29 cost=1546 csls_doc: skew=1.53 cost=1862  (49s)
+
+Hubness and graph structure (mean over seeds)
+  d   skew  qskew  gskew   rho  ovl1%  cost95  R@ef10
+  8  -0.01   1.55   0.61  0.31   0.01     227   0.946
+ 16   1.35   1.97   0.03  0.69   0.14     607   0.795
+ 32   4.10   3.54   0.79  0.83   0.45    1629   0.555
+ 64   7.10   5.85   1.94  0.85   0.50    3339   0.379
+
+Cost at fixed recall relative to the intact graph (n/a = recall never reached)
+  d     mode  frac         set  slots  R@ef10  x@0.80  x@0.90  x@0.95
+  8     full  0.01  graph_hubs  0.011   0.852    0.92    1.55     n/a
+  8     full  0.01   data_hubs  0.014   0.932    0.99    0.99    1.08
+  8     full  0.01      random  0.009   0.933    0.99    0.99    1.08
+  8     full  0.05  graph_hubs  0.058   0.611     n/a     n/a     n/a
+  8     full  0.05   data_hubs  0.066   0.862    0.92    1.20     n/a
+  8     full  0.05      random  0.051   0.903    0.95    0.95    1.32
+  8  transit  0.01  graph_hubs  0.012   0.942    0.99    0.99    1.02
+  8  transit  0.01   data_hubs  0.014   0.942    0.99    0.99    1.02
+  8  transit  0.01      random  0.010   0.943    1.00    1.00    1.01
+  8  transit  0.05  graph_hubs  0.061   0.925    0.97    0.97    1.09
+  8  transit  0.05   data_hubs  0.066   0.927    0.97    0.97    1.07
+  8  transit  0.05      random  0.050   0.934    0.98    0.98    1.05
+ 16     full  0.01  graph_hubs  0.023   0.720    1.15    1.61     n/a
+ 16     full  0.01   data_hubs  0.038   0.730    1.12    1.32    2.30
+ 16     full  0.01      random  0.010   0.788    1.01    1.02    1.04
+ 16     full  0.05  graph_hubs  0.108   0.527     n/a     n/a     n/a
+ 16     full  0.05   data_hubs  0.157   0.564    2.14     n/a     n/a
+ 16     full  0.05      random  0.049   0.717    1.15    1.58     n/a
+ 16  transit  0.01  graph_hubs  0.024   0.783    1.02    1.02    1.02
+ 16  transit  0.01   data_hubs  0.038   0.777    1.03    1.03    1.03
+ 16  transit  0.01      random  0.010   0.791    1.01    1.01    1.01
+ 16  transit  0.05  graph_hubs  0.112   0.728    1.09    1.09    1.10
+ 16  transit  0.05   data_hubs  0.156   0.711    1.10    1.12    1.16
+ 16  transit  0.05      random  0.049   0.776    1.03    1.03    1.03
+ 32     full  0.01  graph_hubs  0.076   0.377     n/a     n/a     n/a
+ 32     full  0.01   data_hubs  0.098   0.449    1.41    2.57     n/a
+ 32     full  0.01      random  0.010   0.544    1.02    1.07    1.12
+ 32     full  0.05  graph_hubs  0.234   0.207     n/a     n/a     n/a
+ 32     full  0.05   data_hubs  0.294   0.267     n/a     n/a     n/a
+ 32     full  0.05      random  0.050   0.509    1.16    1.41    1.86
+ 32  transit  0.01  graph_hubs  0.073   0.515    1.02    1.04    1.03
+ 32  transit  0.01   data_hubs  0.097   0.507    1.02    1.02    1.02
+ 32  transit  0.01      random  0.011   0.548    1.00    1.00    1.01
+ 32  transit  0.05  graph_hubs  0.228   0.414    1.14    1.13    1.07
+ 32  transit  0.05   data_hubs  0.286   0.398    1.14    1.15    1.08
+ 32  transit  0.05      random  0.051   0.528    1.03    1.04    1.04
+ 64     full  0.01  graph_hubs  0.125   0.212     n/a     n/a     n/a
+ 64     full  0.01   data_hubs  0.165   0.255    2.18     n/a     n/a
+ 64     full  0.01      random  0.010   0.374    1.01    1.04    1.06
+ 64     full  0.05  graph_hubs  0.320   0.090     n/a     n/a     n/a
+ 64     full  0.05   data_hubs  0.406   0.128     n/a     n/a     n/a
+ 64     full  0.05      random  0.048   0.354    1.09    1.18    1.38
+ 64  transit  0.01  graph_hubs  0.120   0.322    1.04    1.02    0.99
+ 64  transit  0.01   data_hubs  0.162   0.308    1.04    1.01    0.98
+ 64  transit  0.01      random  0.010   0.377    1.00    1.00    1.00
+ 64  transit  0.05  graph_hubs  0.311   0.234    1.11    1.09    1.03
+ 64  transit  0.05   data_hubs  0.394   0.211    1.14    1.11    1.03
+ 64  transit  0.05      random  0.054   0.362    1.02    1.02    1.01

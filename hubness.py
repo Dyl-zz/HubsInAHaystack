@@ -290,8 +290,8 @@ def overlap_recall(approx, exact, k=10):
 # HNSW (Section 7)
 # ---------------------------------------------------------------------------
 
-def build_hnsw(X, M=16, ef_construction=200, seed=0):
-    """FAISS IndexHNSWFlat with inner-product metric, single thread.
+def build_hnsw(X, M=16, ef_construction=200, seed=0, metric="ip"):
+    """FAISS IndexHNSWFlat, single thread; metric "ip" (inner product) or "l2".
 
     FAISS fixes the RNG for level assignment, so builds are varied by shuffling
     insertion order with `seed`. Returns (index, perm): index id i is row perm[i].
@@ -301,7 +301,8 @@ def build_hnsw(X, M=16, ef_construction=200, seed=0):
     faiss.omp_set_num_threads(1)
     X = np.ascontiguousarray(X, dtype=np.float32)
     perm = np.random.default_rng(seed).permutation(len(X))
-    index = faiss.IndexHNSWFlat(X.shape[1], M, faiss.METRIC_INNER_PRODUCT)
+    fmetric = {"ip": faiss.METRIC_INNER_PRODUCT, "l2": faiss.METRIC_L2}[metric]
+    index = faiss.IndexHNSWFlat(X.shape[1], M, fmetric)
     index.hnsw.efConstruction = ef_construction
     index.add(X[perm])
     return index, perm
