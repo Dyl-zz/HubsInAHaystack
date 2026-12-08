@@ -1,34 +1,5 @@
-"""Experiment 4, synthetic arm: does HNSW need hubs?
-
-Munyampirwa et al. (2025) observed that searches pass through hubs early, but
-did not remove hubs to see what happens. This script does, in two ways.
-
-Arm A, ablation (causal test of the hub-highway hypothesis).
-  Data: Experiment 1 generator, n = 20,000 documents + 1,000 queries, Gaussian on
-  a random d-dimensional subspace of R^256, sigma = 0, d in {8, 16, 32, 64}.
-  Index: FAISS HNSW, L2, M = 16, efConstruction = 200, single thread.
-  We "dead-end" a set of base-layer nodes: their outgoing base-layer edges are
-  deleted, so a search can still reach and return them but cannot route through
-  them. Sets: top p% of nodes by base-graph in-degree ("graph hubs"), top p% by
-  N_10 in the exact kNN graph ("data hubs"), and p% random nodes (control),
-  p in {1, 5}. The entry point is never dead-ended.
-  Two modes:
-    full     any base node may be dead-ended. A search whose greedy descent
-             through the upper layers lands on a dead-ended node cannot expand,
-             so this mode mixes two roles: hubs as landing points and as transit.
-    transit  nodes on upper layers are spared (in every set, including random),
-             so the descent always lands on a live node and only the base-layer
-             routing role of hubs is tested.
-  If hubs are highways, dead-ending hubs should cost far more distance
-  computations at a fixed recall@10 than dead-ending the same number of random nodes.
-
-Arm B, corrections (the cost side of Experiment 3 on synthetic data).
-  Anisotropic "cone" data: unit vectors of the d = 32 data above plus a shared
-  direction (strength alpha), renormalized. Scorings: cosine, centering, CSLS-doc
-  (inner-product augmentation). Each gets its own HNSW (inner product) and its
-  own exact ground truth, so recall measures the index, not the scoring.
-
-Output: exp4_results.json.
+"""Tests whether HNSW search needs hubs by cutting hub nodes out of the graph
+and measuring how much extra work searches need. Saves exp4_results.json.
 """
 
 import json
@@ -60,10 +31,6 @@ SEEDS = [0, 1, 2]
 ALPHAS = [0.0, 0.5, 1.0]
 
 
-# ---------------------------------------------------------------------------
-# Sweeps
-# ---------------------------------------------------------------------------
-
 def sweep(index, perm, Q, exact):
     """efSearch sweep, stopping once recall reaches 0.995 (more ef buys nothing)."""
     rows = []
@@ -87,10 +54,6 @@ def cost_at_recall(rows, target=TARGET_RECALL):
         return rows[0]["dist_comps_per_query"]
     return None
 
-
-# ---------------------------------------------------------------------------
-# Base-graph surgery
-# ---------------------------------------------------------------------------
 
 def base_layer(index):
     """(neighbors array, offsets, base width) of the FAISS HNSW graph."""
@@ -137,30 +100,25 @@ def costs(rows):
     return {f"{r:.2f}": cost_at_recall(rows, r) for r in RECALL_LEVELS}
 
 
-# ---------------------------------------------------------------------------
-# Arm A
-# ---------------------------------------------------------------------------
-
 def run_ablation(d, seed):
     t0 = time.time()
     Z = generate(d, D_AMBIENT, 0.0, seed, n=N_DOCS + N_QUERIES).astype(np.float32)
     X, Q = Z[:N_DOCS], Z[N_DOCS:]
     exact, _ = knn(X, k=K, Q=Q, metric="euclidean")
 
-    # Data hubs: N_10 in the exact document kNN graph (Definition 1).
     doc_idx, _ = knn(X, k=K, metric="euclidean")
     data_Nk = k_occurrence(doc_idx, N_DOCS)
 
     index, perm = build_hnsw(X, M=M, ef_construction=EF_CONSTRUCTION, seed=seed, metric="l2")
     entry = int(index.hnsw.entry_point)
-    graph_indeg = base_in_degree(index)                 # internal ids
-    data_Nk_internal = data_Nk[perm]                    # internal id i is row perm[i]
+    graph_indeg = base_in_degree(index)
+    data_Nk_internal = data_Nk[perm]
 
     rng = np.random.default_rng(10_000 + 100 * seed + d)
-    upper = np.nonzero(faiss.vector_to_array(index.hnsw.levels) > 1)[0]  # levels = top level + 1
+    upper = np.nonzero(faiss.vector_to_array(index.hnsw.levels) > 1)[0]
     top1_graph = set(top_fraction(graph_indeg, 0.01, [entry]))
     top1_data = set(top_fraction(data_Nk_internal, 0.01, [entry]))
-    inv = np.argsort(perm)  # row id -> internal id
+    inv = np.argsort(perm)
     exact_internal = inv[exact]
 
     out = {
@@ -195,7 +153,6 @@ def run_ablation(d, seed):
                 restore(index, original)
                 out["conditions"].append({
                     "mode": mode, "condition": name, "fraction": frac, "edges_removed": removed,
-                    # share of the queries' true top-10 slots held by the dead-ended nodes
                     "answer_slot_share": float(np.isin(exact_internal, nodes).mean()),
                     "costs": costs(rows), "sweep": rows})
 
@@ -207,10 +164,6 @@ def run_ablation(d, seed):
           + f"  ({time.time() - t0:.0f}s)", flush=True)
     return out
 
-
-# ---------------------------------------------------------------------------
-# Arm B
-# ---------------------------------------------------------------------------
 
 def cone(d, alpha, seed):
     """Unit vectors of subspace data plus a shared direction of strength alpha."""
@@ -248,8 +201,6 @@ def run_corrections(alpha, seed, d=32):
         for s in out["scorings"]) + f"  ({time.time() - t0:.0f}s)", flush=True)
     return out
 
-
-# ---------------------------------------------------------------------------
 
 def fmt(x):
     return "n/a" if x is None else f"{x:.0f}"

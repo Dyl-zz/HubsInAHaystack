@@ -1,14 +1,6 @@
-"""Hubness toolkit for "Hubs in the Haystack".
+"""Tools for measuring hubness, reducing it, scoring retrieval, and building HNSW indexes.
 
-Everything is measured on the directed kNN graph: N_k(x) is the in-degree of x.
-Definitions follow the Pre-Draft (Sections 1.1 and 3):
-
-  hub       N_k(x) >= c * mu_k      (k = 10, c = 2)
-  anti-hub  N_k(x) == 0
-  hubness   sample skewness of N_k (Fisher-Pearson g1, scipy.stats.skew)
-
-Embeddings are compared by cosine similarity on unit vectors unless stated
-otherwise; synthetic data uses Euclidean distance.
+Run this file directly for a quick test.
 """
 
 import math
@@ -21,10 +13,6 @@ from scipy.stats import skew
 K_DEFAULT = 10
 C_DEFAULT = 2.0
 
-
-# ---------------------------------------------------------------------------
-# Basic helpers
-# ---------------------------------------------------------------------------
 
 def normalize(X):
     """Scale each row to unit length (float32)."""
@@ -44,7 +32,7 @@ def _topk_rows(S, k, offset=0, exclude_self=False):
         S[rows, offset + rows] = -np.inf
     kk = min(k + 1, S.shape[1])
     cand = np.argpartition(-S, kk - 1, axis=1)[:, :kk]
-    cand.sort(axis=1)  # index order, so the stable sort below breaks ties by index
+    cand.sort(axis=1)
     vals = np.take_along_axis(S, cand, axis=1)
     order = np.argsort(-vals, axis=1, kind="stable")[:, :k]
     idx = np.take_along_axis(cand, order, axis=1)
@@ -90,10 +78,6 @@ def knn(X, k=K_DEFAULT, Q=None, metric="cosine", chunk=2048):
     raise ValueError(f"unknown metric {metric!r}")
 
 
-# ---------------------------------------------------------------------------
-# Hubness measures (Section 3.1)
-# ---------------------------------------------------------------------------
-
 def k_occurrence(idx, n_targets):
     """N_k(x) for each target x: how many neighbor lists contain x."""
     return np.bincount(np.asarray(idx).ravel(), minlength=n_targets)
@@ -121,10 +105,6 @@ def hubness_report(idx, n_targets, c=C_DEFAULT):
         "hub_occupation_top1pct": float(top_share),
     }
 
-
-# ---------------------------------------------------------------------------
-# Intrinsic dimension and anisotropy (Section 3.2)
-# ---------------------------------------------------------------------------
 
 def lid_mle(dists):
     """Levina-Bickel local intrinsic dimension from sorted kNN distances (n x k).
@@ -162,10 +142,6 @@ def anisotropy(X, n_pairs=100_000, seed=0):
     keep = i != j
     return float(np.mean(np.sum(X[i[keep]] * X[j[keep]], axis=1)))
 
-
-# ---------------------------------------------------------------------------
-# Hubness corrections (Section 3.3)
-# ---------------------------------------------------------------------------
 
 def center(X, mean=None):
     """Subtract the corpus mean and renormalize. Returns (centered, mean)."""
@@ -242,10 +218,6 @@ def mp_rerank(Q, X, cand, model, k):
     return out
 
 
-# ---------------------------------------------------------------------------
-# Retrieval metrics and uncertainty (Section 3.5)
-# ---------------------------------------------------------------------------
-
 def ndcg_at_k(ranked, qrels, k=10):
     """Per-query nDCG@k with linear gain (as in pytrec_eval / BEIR).
 
@@ -285,10 +257,6 @@ def overlap_recall(approx, exact, k=10):
     hits = [len(set(a[:k]) & set(e[:k])) for a, e in zip(approx, exact)]
     return float(np.mean(hits) / k)
 
-
-# ---------------------------------------------------------------------------
-# HNSW (Section 7)
-# ---------------------------------------------------------------------------
 
 def build_hnsw(X, M=16, ef_construction=200, seed=0, metric="ip"):
     """FAISS IndexHNSWFlat, single thread; metric "ip" (inner product) or "l2".
@@ -359,20 +327,14 @@ def hnsw_base_graph_hubness(index, perm, c=C_DEFAULT):
     }
 
 
-# ---------------------------------------------------------------------------
-# Smoke test
-# ---------------------------------------------------------------------------
-
 if __name__ == "__main__":
     rng = np.random.default_rng(0)
     n, D = 3000, 128
 
-    # Uniform points on the sphere: little hubness, because no point is central.
     S = normalize(rng.standard_normal((n, D)))
     idx, _ = knn(S, k=10)
     print("sphere          ", {k: round(v, 3) for k, v in hubness_report(idx, n).items()})
 
-    # Anisotropic "cone" embeddings: a shared direction recreates a center.
     A = normalize(S + 0.6 * normalize(rng.standard_normal((1, D))))
     idx, _ = knn(A, k=10)
     print("cone            ", {k: round(v, 3) for k, v in hubness_report(idx, n).items()})
@@ -382,7 +344,6 @@ if __name__ == "__main__":
     idx, _ = knn(Ac, k=10)
     print("cone centered   ", {k: round(v, 3) for k, v in hubness_report(idx, n).items()})
 
-    # Query-document setting with a toy relevance label: nearest true neighbor.
     Qy = normalize(A[:300] + 0.12 * rng.standard_normal((300, D)))
     qrels = [{i: 1} for i in range(300)]
     base_idx, _ = knn(A, k=100, Q=Qy)

@@ -1,13 +1,4 @@
-"""Experiment 4 figure: does HNSW need hubs? -> figures/exp4_hub_roles.png
-
-Two questions, one panel each, same x axis (intrinsic dimension d, labeled with
-the data's hubness):
-  left   Cut hubs out of the routes (transit mode, 5% of nodes): how much extra
-         work does a search need to reach recall@10 = 0.95?
-  right  Also let searches land on cut hubs (full mode, 1% of nodes): what is the
-         best recall any efSearch (up to 1024) can reach?
-Each mark is the mean of 3 seeds; whiskers span min-max.
-"""
+"""Plots the Experiment 4 results to figures/exp4_hub_roles.png."""
 
 import json
 import sys
@@ -15,7 +6,6 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 
-# Reference palette (dataviz skill, light mode), same tokens as plot_exp1.py.
 SURFACE, INK, INK2, GRID = "#ffffff", "#191919", "#666666", "#e6e6e6"
 HUB_COLOR, RANDOM_COLOR = "#f47230", "#257de0"
 
@@ -70,7 +60,6 @@ def main(results="exp4_results.json", out="figures/exp4_hub_roles.png"):
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 5.0))
     fig.subplots_adjust(left=0.095, right=0.97, top=0.80, bottom=0.17, wspace=0.32)
 
-    # Left: hubs as routes.
     lines = {name: (xs, m) for name, xs, m in draw(a1, runs, "transit", 0.05, extra_cost)}
     a1.set_title("Cut hubs out of the routes: searches barely slow down")
     a1.set_ylabel("Extra work to reach 95% recall\n(% more distance computations)")
@@ -83,7 +72,6 @@ def main(results="exp4_results.json", out="figures/exp4_hub_roles.png"):
     a1.text(0.02, 0.96, "5% of nodes lose their out-edges\n(upper-layer nodes spared)",
             transform=a1.transAxes, va="top", fontsize=8.5, color=INK2)
 
-    # Right: hubs as landing points.
     lines = {name: (xs, m) for name, xs, m in draw(a2, runs, "full", 0.01, best_recall)}
     a2.axhline(0.95, color=INK2, lw=1, ls=(0, (4, 3)), zorder=1)
     a2.text(-0.32, 0.944, "95% target", color=INK2, fontsize=8.5, ha="left", va="top")
